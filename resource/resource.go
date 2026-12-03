@@ -58,12 +58,19 @@ type Resource struct {
 	DeletionTimestamp string `json:"deletion_timestamp"`
 	CreatedAt         string `json:"created_at"`
 	UpdatedAt         string `json:"updated_at"`
-	Generation        int64
-	Finalizers        []string          `json:"finalizers"`
-	Annotations       map[string]string `json:"annotations"`
-	Labels            map[string]string `json:"labels"`
-	Version           int               `json:"version"`
-	CurrentVersion    int               `json:"current_version"`
+
+	// ObjectID stays the same across updates. Recreating the resource under the same name assigns a new ID.
+	//
+	//	create A       update A       delete A       create B
+	//	ID=41, v1  ->  ID=41, v2  ->  absent     ->  ID=42, v1
+	ObjectID int `json:"object_id,omitempty"`
+
+	Generation     int64
+	Finalizers     []string          `json:"finalizers"`
+	Annotations    map[string]string `json:"annotations"`
+	Labels         map[string]string `json:"labels"`
+	Version        int               `json:"version"`
+	CurrentVersion int               `json:"current_version"`
 }
 
 func NewResource(name ObjectKey) *Resource {
@@ -96,6 +103,18 @@ func (r *Resource) IncGeneration() {
 
 func (r *Resource) GetGeneration() int64 {
 	return atomic.LoadInt64(&r.Generation)
+}
+
+func (r *Resource) GetObjectID() int {
+	return r.ObjectID
+}
+
+func (r *Resource) GetUpdatedAt() string {
+	return r.UpdatedAt
+}
+
+func (r *Resource) GetFinalizers() []string {
+	return r.Finalizers
 }
 
 func (r *Resource) GetName() ObjectKey {
