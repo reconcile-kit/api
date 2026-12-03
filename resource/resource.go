@@ -15,6 +15,9 @@ type Object[T any] interface {
 	GetDeletionTimestamp() string
 	GetName() ObjectKey
 	GetGK() GroupKind
+	GetShardID() string
+	GetObjectID() int
+	GetUpdatedAt() string
 	GetVersion() int
 	GetCurrentVersion() int
 	SetCurrentVersion(int)
